@@ -46,7 +46,7 @@ Over the next 14 modules (~8 hours total), you'll go from an empty Fabric tenant
 
 ## ✅ Prerequisites Checklist
 
-> **💡 Heads-up for Module 02:** To fully validate security rules (RLS, CLS, DDM), you'll need **Entra ID admin rights** to create 2 test users. If you're on a Fabric trial tenant, you already have admin rights. We'll walk you through it in Module 02.
+> **💡 Heads-up for Module 02:** To fully validate security rules (RLS, CLS, DDM), you'll need permission to create 2 test users in Entra ID. A Fabric trial doesn't automatically grant tenant admin rights; ask your administrator if necessary.
 
 ### 1. Microsoft Fabric Capacity
 
@@ -56,7 +56,7 @@ You need access to a Fabric-enabled workspace. Two options:
   Sign up at [Microsoft Fabric Trial](https://learn.microsoft.com/fabric/get-started/fabric-trial). No credit card required.
 
 - **Option B — Paid capacity:**
-  F2 minimum, F64 recommended for the full experience (especially real-time and Data Science modules).
+  Check each feature's prerequisites. For example, Fabric data agents and operations agents require a paid capacity; trial capacity isn't supported for those exercises.
 
 **How to verify:**
 
@@ -64,7 +64,7 @@ You need access to a Fabric-enabled workspace. Two options:
 2. Click **Settings** (⚙️ gear icon) → **Admin portal** or **Account**
 3. Confirm you see **Fabric (Preview)** or **Fabric** enabled
 
-> **⚠️ Note:** If your organization's admin has disabled Fabric, you'll need to request access or use a personal Microsoft account for the trial.
+> **⚠️ Note:** If your organization's admin has disabled Fabric, request access from your administrator. A Fabric trial requires a work or school account.
 
 > 📚 **Learn more:**
 > - [Fabric Trial Setup](https://learn.microsoft.com/en-us/fabric/get-started/fabric-trial)
@@ -116,7 +116,7 @@ pip install -r requirements.txt
 
 ### 4. Power BI Desktop
 
-Required for **Module 07** (Semantic Model & Power BI).
+Optional for **Module 07** (Power BI Reports); the lab uses the browser by default.
 
 - Download from [https://powerbi.microsoft.com/desktop/](https://powerbi.microsoft.com/desktop/)
 - Or install via the **Microsoft Store** (auto-updates)

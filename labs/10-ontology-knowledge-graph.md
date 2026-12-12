@@ -2,7 +2,7 @@
 
 > One language for the whole agency — Fabric IQ Ontology
 
-> ⚠️ **Public Preview Notice:** Fabric IQ and Ontology are in **Public Preview** as of April 2026. Features, APIs, and UI may change before General Availability. Use in production at your own discretion.
+> ⚠️ **Public Preview Notice:** The Fabric IQ Ontology item is in **Public Preview**. Other Fabric IQ capabilities have their own release status.
 
 ---
 
@@ -196,7 +196,7 @@ This is the step that ends the vocabulary wars. For each concept that different 
 
 > 📚 **Official Documentation:**
 > - [Business Glossary / Purview](https://learn.microsoft.com/en-us/purview/concept-business-glossary)
-> - [Metadata Scanning](https://learn.microsoft.com/en-us/fabric/admin/metadata-scanning-overview)
+> - [Metadata Scanning](https://learn.microsoft.com/en-us/fabric/governance/metadata-scanning-overview)
 
 ---
 
@@ -289,6 +289,8 @@ Fabric IQ Ontology maintains a **version history**. Use it to:
 ### Integration with External Agents (MCP)
 
 > ⚠️ **Preview Feature:** MCP (Model Context Protocol) integration is part of the Fabric IQ public preview.
+
+The **ontology-specific MCP endpoint below remains in preview**. It is separate from the generally available [Fabric IQ MCP server](https://learn.microsoft.com/en-us/fabric/iq/connectors/fabric-iq-mcp), which supports Power BI reports and semantic models, not ontologies.
 
 Fabric IQ ontologies can be exposed to **third-party AI agents** via MCP endpoints. This means external tools and custom agents can query your ontology for entity definitions, relationships, and business terms — ensuring consistent language even outside the Fabric ecosystem.
 

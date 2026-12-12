@@ -33,7 +33,7 @@ Microsoft Fabric supports multiple deployment patterns. Choosing the right one d
 
 > 📚 **Official Documentation:**
 > - [Lifecycle Management Best Practices](https://learn.microsoft.com/en-us/fabric/cicd/best-practices-cicd)
-> - [Fabric CI/CD with APIs](https://learn.microsoft.com/en-us/fabric/cicd/manage-deployment-using-rest-api)
+> - [Fabric CI/CD with APIs](https://learn.microsoft.com/en-us/fabric/cicd/deployment-pipelines/pipeline-automation)
 
 ---
 
@@ -180,7 +180,7 @@ Because Git integration is enabled, the Variable Library is stored as JSON in yo
 - Rollback is as simple as reverting a Git commit
 
 > 📚 **Learn more:**
-> - [Manage Spark Configuration (Environment Variables)](https://learn.microsoft.com/en-us/fabric/data-engineering/environment-manage-spark-conf)
+> - [Variable library overview](https://learn.microsoft.com/en-us/fabric/cicd/variable-library/variable-library-overview)
 
 ---
 
@@ -216,12 +216,9 @@ Fabric **Deployment Pipelines** provide a governed way to promote items from Dev
 
 ### Configure Deployment Rules
 
-Deployment rules control how items change when promoted between stages. Configure rules to automatically use the Variable Library:
+Variable libraries and deployment rules are separate mechanisms. In supported consumer items, explicitly reference the library variables for the settings you want to parameterize. Set the active value set in each stage's workspace and verify its values after deployment; creating a library alone doesn't rebind every connection.
 
-1. Click the **⚙️** icon on a pipeline stage
-2. Under **Deployment rules**, set:
-   - Lakehouse connections → use Variable Library value set for the target stage
-   - Data source connections → use Variable Library value set for the target stage
+For pipelines, use **Library variables** and the dynamic content picker as described in [Variable library integration with pipelines](https://learn.microsoft.com/en-us/fabric/data-factory/variable-library-integration-with-data-pipelines).
 
 > 📚 **Official Documentation:**
 > - [Introduction to Deployment Pipelines](https://learn.microsoft.com/en-us/fabric/cicd/deployment-pipelines/intro-to-deployment-pipelines)
@@ -239,7 +236,7 @@ Time for the first deployment. Dr. Vasquez watches from over your shoulder.
 2. In the **Development** stage, click **Deploy to next stage** (→ Test)
 3. Review the deployment summary:
    - Items to deploy: Lakehouses, Notebooks, Pipelines, Semantic Models, Reports
-   - Variable Library values will swap to the **Test** value set
+   - Verify the Test workspace's active value set and each supported consumer reference
 4. Click **Deploy**
 5. Wait for deployment to complete (this may take a few minutes)
 
@@ -297,7 +294,7 @@ Recommended approach:
 
 1. In the pipeline, click **Deploy to next stage** (Test → Production)
 2. Verify all pre-deployment checklist items are complete
-3. After deploying, Variable Library values swap to the **Prod** value set
+3. After deploying, verify that the Prod workspace's active value set and consumer references resolve to the intended production values
 
 ### Post-Deployment Verification
 
@@ -332,7 +329,7 @@ main ─────────────────────────
 |---|---|
 | **New feature** | Create `feature/*` branch from `develop`. Connect a personal workspace for testing. |
 | **Code review** | Open a Pull Request from `feature/*` → `develop`. Reviewers check diffs in GitHub. |
-| **Merge to Dev** | After PR approval, merge to `develop`. ZOSA-Dev workspace syncs automatically. |
+| **Merge to Dev** | After PR approval, merge to `develop`, then review and update ZOSA-Dev from Git through source control. |
 | **Promote to Test** | Use Deployment Pipeline: Dev → Test. QA team validates. |
 | **Release to Prod** | Merge `develop` → `main` via PR. Then deploy Test → Prod with approval gate. |
 | **Hotfix** | Branch `hotfix/*` from `main`. Fix, test, PR to `main`. Cherry-pick back to `develop`. |

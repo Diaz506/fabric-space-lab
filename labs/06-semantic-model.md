@@ -328,9 +328,9 @@ Row-Level Security restricts which rows a user can see based on their identity. 
 4. If the test works, Fabric opens a report filtered by the role — verify only rows where `region = "Europe"` appear.
 5. The page header shows the role being applied. Click **"Back to Row-Level Security"** when done.
 
-> 💡 **Recall:** In Module 02, you configured **OneLake Security** at the storage layer. RLS operates at the **semantic model** layer — a complementary defense. OneLake Security controls who can *access* the files; RLS controls who can *see which rows* once they have access.
+> 💡 **Recall:** OneLake Security can also apply row and column restrictions at the data layer for supported engines. The semantic model's RLS is a separate control; validate both with a restricted user.
 
-> ⚠️ **Important:** RLS only applies when users query through the semantic model (e.g., Power BI reports). Direct Lakehouse SQL queries bypass RLS entirely — OneLake Security is your backstop there.
+> ⚠️ **Important:** Semantic-model RLS applies to queries through that model, not directly to the SQL endpoint. OneLake RLS can also filter SQL endpoint queries when the endpoint uses **user's identity access mode**. See [Read data secured with OneLake security](https://learn.microsoft.com/en-us/fabric/onelake/security/read-secured-data).
 
 > 📚 **Learn more:** [Row-Level Security in Semantic Models](https://learn.microsoft.com/en-us/fabric/security/service-admin-row-level-security)
 

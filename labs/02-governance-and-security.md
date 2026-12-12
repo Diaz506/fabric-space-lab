@@ -124,7 +124,7 @@ Open each workspace → click **Manage access** → **Add people or groups** →
 |-------|---------------|----------------|----------------|
 | ZOSA-Admins | Admin | Admin | Admin |
 | ZOSA-Engineers | Member | Member | Contributor |
-| ZOSA-Scientists | Contributor | Contributor | Viewer |
+| ZOSA-Scientists | Viewer | Viewer | Viewer |
 | ZOSA-Executives | Viewer | Viewer | Viewer |
 
 Here's what each role can do:
@@ -139,7 +139,7 @@ Here's what each role can do:
 
 **⚠️ Note:** Default to the **Viewer** role. Elevate only with justification. This is the principle of **least privilege** — give people the minimum access they need to do their job.
 
-**💡 Tip:** Always assign roles via groups, never individuals. Groups scale, are auditable, and make offboarding instant — remove a user from the group and all their Fabric access disappears.
+**💡 Tip:** Groups help manage access at scale. When offboarding, also review direct grants, other group memberships, and propagation delays.
 
 > 📚 **Official Documentation:**
 > - [Workspace Roles in Microsoft Fabric](https://learn.microsoft.com/en-us/fabric/get-started/roles-workspaces)
@@ -164,7 +164,7 @@ Sensitivity labels classify your data and enforce protection policies automatica
 1. Navigate to [purview.microsoft.com](https://purview.microsoft.com) → **Solutions** → **Information Protection** → **Sensitivity labels**
 2. Click **+ Create a label** — this opens the **New sensitivity label** wizard
 
-You'll create **4 labels**. Priority is determined by their **position in the label list** — the label at the top has the highest priority (wins when multiple labels could apply). After creating all 4, you'll reorder them.
+You'll create **4 labels**. Priority is determined by their **position in the label list** — the label at the bottom has the highest priority. After creating all 4, you'll reorder them.
 
 Click **+ Create a label** — this opens the **New sensitivity label** wizard. The wizard has 5 steps:
 
@@ -390,22 +390,21 @@ This gives your organization a searchable inventory of every dataset, report, an
 
 ## 🔐 4 — OneLake Security (GA)
 
-OneLake Security is the **unified data access control layer** for Microsoft Fabric. Once configured, permissions propagate to **all engines** — Spark notebooks, SQL analytics endpoints, Power BI semantic models, Dataflows, and even Copilot. You define rules once; they're enforced everywhere.
+OneLake Security provides granular data access controls for supported Fabric engines. Filtering has engine-specific requirements: for example, the SQL analytics endpoint must use **user's identity access mode**, and a semantic model must use **Direct Lake on OneLake**.
 
-**⚠️ Note: OneLake Security, once enabled on a lakehouse, cannot be turned off. Plan your roles and rules carefully before flipping the switch.**
+> ⚠️ **Test with a restricted identity:** Workspace Admins, Members, and Contributors retain access to workspace data and aren't restricted by OneLake security roles. Roles grant access, so review other grants, including **DefaultReader**, before testing. See [Read data secured with OneLake security](https://learn.microsoft.com/en-us/fabric/onelake/security/read-secured-data).
 
-### Enabling OneLake Security
+### Managing OneLake Security
 
-> ⚠️ **Prerequisite:** You need a lakehouse with tables before you can enable OneLake Security. The option **Manage OneLake Security** appears inside a lakehouse item (not at the workspace level). You'll create the lakehouse in Module 03 and load data in Module 05 — then come back here to enable security.
+> ⚠️ **Prerequisite:** For the table rules below, create the lakehouse in Module 03 and load data in Module 05. **Manage OneLake Security** is available from the item.
 
 **When you're ready (after Module 05):**
 
 1. Open **ZOSA-Dev** workspace
 2. Open your **Lakehouse** item
-3. In the lakehouse toolbar, click **Manage OneLake Security**
-4. Toggle **Enable OneLake Security** → Confirm
+3. Select **Manage OneLake Security** from the item menu
 
-Once enabled, you'll see the role management interface where you can create roles with specific data access rules.
+Use the role management interface to create roles with specific data access rules. See [Create and manage OneLake security roles](https://learn.microsoft.com/en-us/fabric/onelake/security/create-manage-roles).
 
 ---
 
@@ -413,17 +412,17 @@ Once enabled, you'll see the role management interface where you can create role
 
 > 📋 **Plan now, implement in Module 05** — The tables referenced below don't exist yet. Use this section to understand the concept and plan your roles. You'll configure RLS after data is loaded in Module 05.
 
-**Scenario:** ZOSA operates ground stations across the globe. Scientists at each station should only see observation data from **their region**. A European analyst shouldn't browse Asian station data.
+**Scenario:** ZOSA operates ground stations across the globe. Scientists should see mission data for **their region**.
 
 #### How to Configure RLS (after data ingestion)
 
 1. In the OneLake Security panel, click **New Role**
-2. **Role name:** `Europe_Analysts`
-3. Under **Table rules**, select the `observations` table
-4. Add a filter expression:
+2. **Role name:** `EuropeAnalysts`; choose a **Read** grant
+3. Select the `missions_silver` table, then choose **Row security**
+4. Add a SQL rule (include the schema if the lakehouse is schema-enabled):
 
-```dax
-[region] = "Europe"
+```sql
+SELECT * FROM missions_silver WHERE region = 'Europe'
 ```
 
 5. Click **Save**
@@ -431,21 +430,16 @@ Once enabled, you'll see the role management interface where you can create role
 
 Repeat for other regions:
 
-| Role Name | Filter Expression |
+| Role Name | SQL Rule |
 |-----------|-------------------|
-| `Europe_Analysts` | `[region] = "Europe"` |
-| `NorthAmerica_Analysts` | `[region] = "North America"` |
-| `Asia_Analysts` | `[region] = "Asia"` |
-| `Global_Analysts` | *(no filter — sees all rows)* |
+| `EuropeAnalysts` | `SELECT * FROM missions_silver WHERE region = 'Europe'` |
+| `NorthAmericaAnalysts` | `SELECT * FROM missions_silver WHERE region = 'North America'` |
+| `AsiaAnalysts` | `SELECT * FROM missions_silver WHERE region = 'Asia Pacific'` |
+| `GlobalAnalysts` | *(no filter — sees all rows)* |
 
-**How it works:** When a European analyst queries the `observations` table, Fabric automatically appends the filter. They literally cannot see rows outside their region — not in SQL, not in Spark, not in Power BI.
+**How it works:** The restricted role filters `missions_silver` for supported engines and access modes. Don't assign a broader role to the same test user; grants are additive.
 
-**💡 Tip:** For SQL analytics endpoints, the equivalent filter uses a `WHERE` clause injected at query time:
-
-```sql
--- This is what Fabric does behind the scenes for Europe_Analysts
-SELECT * FROM observations WHERE region = 'Europe'
-```
+**💡 Tip:** Test the restricted identity through each intended engine; SQL analytics endpoints require user's identity access mode for OneLake RLS filtering.
 
 ---
 
@@ -461,18 +455,15 @@ Use the **SQL analytics endpoint** of your lakehouse and run T-SQL `DENY` statem
 
 ```sql
 -- Block scientists from seeing budget data
-DENY SELECT ON dbo.missions(budget_usd) TO [ZOSA-Scientists];
+DENY SELECT ON dbo.missions_silver(budget_usd) TO [ZOSA-Scientists];
 
 -- Block scientists from seeing clearance levels
-DENY SELECT ON dbo.crew(clearance_level) TO [ZOSA-Scientists];
-
--- Block engineers from seeing budget data (only execs need this)
-DENY SELECT ON dbo.missions(budget_usd) TO [ZOSA-Engineers];
+DENY SELECT ON dbo.crew_silver(clearance_level) TO [ZOSA-Scientists];
 ```
 
-**What happens:** If a scientist runs `SELECT * FROM missions`, the `budget_usd` column is simply **not returned**. No error — the column is invisible. If they explicitly reference it (`SELECT budget_usd FROM missions`), they get a permission error.
+**What happens:** In the SQL analytics endpoint, `SELECT *` fails if it includes a denied column. A query selecting only permitted columns can succeed, subject to the user's other permissions.
 
-**🧪 How to verify:** Sign in as `zosa.scientist` in an InPrivate browser → open the SQL analytics endpoint → run `SELECT * FROM missions` → the `budget_usd` column should not appear in the results.
+**🧪 How to verify:** As the Viewer test user, query only permitted columns from `missions_silver`, then try `SELECT * FROM missions_silver`; the latter should return a permission error. Check both the SQL permissions and OneLake access mode.
 
 ---
 
@@ -481,6 +472,8 @@ DENY SELECT ON dbo.missions(budget_usd) TO [ZOSA-Engineers];
 > 📋 **Plan now, implement in Module 05** — OLS is configured via Tabular Editor on the semantic model, which is created in Module 06. Review the concept now and implement later.
 
 **Scenario:** ZOSA has a `classified_defense_missions` table containing data about planetary defense operations. This table should be **completely invisible** to anyone without defense clearance.
+
+> ⚠️ This table is illustrative and isn't created by the lab. For a runnable OLS exercise, use the `budget_usd` column in the semantic model from Module 06 instead.
 
 #### How to Configure OLS (after semantic model creation)
 
@@ -512,16 +505,16 @@ OLS is configured via the **Tabular Editor** (a free external tool) or the **XML
 Use T-SQL on the SQL analytics endpoint:
 
 ```sql
--- Mask email addresses (shows first letter and domain: j***@zosa.org)
-ALTER TABLE crew
+-- Mask email addresses (for example: jXXX@XXXX.com)
+ALTER TABLE crew_silver
 ALTER COLUMN email ADD MASKED WITH (FUNCTION = 'email()');
 
 -- Partial mask on names (shows first and last character: S***a)
-ALTER TABLE crew
+ALTER TABLE crew_silver
 ALTER COLUMN full_name ADD MASKED WITH (FUNCTION = 'partial(1,"***",1)');
 
 -- Default mask on crew IDs (shows XXXX)
-ALTER TABLE crew
+ALTER TABLE crew_silver
 ALTER COLUMN crew_id ADD MASKED WITH (FUNCTION = 'default()');
 ```
 
@@ -529,8 +522,8 @@ ALTER COLUMN crew_id ADD MASKED WITH (FUNCTION = 'default()');
 
 | crew_id | full_name | email |
 |---------|-----------|-------|
-| XXXX | S***a | s***@zosa.org |
-| XXXX | M***l | m***@zosa.org |
+| XXXX | S***a | sXXX@XXXX.com |
+| XXXX | M***l | mXXX@XXXX.com |
 
 To grant unmasking to specific users:
 
@@ -539,9 +532,9 @@ To grant unmasking to specific users:
 GRANT UNMASK TO [ZOSA-Admins];
 ```
 
-**🧪 How to verify:** Sign in as `zosa.scientist` in an InPrivate browser → open the SQL analytics endpoint → run `SELECT TOP 5 * FROM crew` → emails should appear as `s***@zosa.org`. Then sign in as your admin account → same query → real data appears.
+**🧪 How to verify:** As a Viewer without elevated permissions, query the masked columns of `crew_silver` through the SQL analytics endpoint; compare with the admin account. If CLS denies a column, test masking with a separate user who has SELECT access to it.
 
-**💡 Tip:** DDM is different from the other layers. It doesn't block access — it **obscures** the actual values. Use it for PII that needs to be present but not readable.
+**💡 Tip:** DDM obscures query results; it doesn't prevent inference by users who can run queries. Combine it with least-privilege access controls rather than treating masking as a security boundary.
 
 > 📚 **Official Documentation:**
 > - [Row-Level Security in Fabric](https://learn.microsoft.com/en-us/fabric/security/service-admin-row-level-security)
@@ -558,7 +551,7 @@ Here's a summary of which security layer protects what at ZOSA:
 
 | Data to Protect | Who's Blocked | Security Layer | Where Configured |
 |----------------|---------------|----------------|------------------|
-| Observation data by region | Scientists outside the region | **RLS** | OneLake Security roles |
+| Mission data by region | Scientists outside the region | **RLS** | OneLake Security roles |
 | Budget amounts | Non-executive roles | **CLS** | T-SQL `DENY` on SQL endpoint |
 | Classified missions table | Non-defense personnel | **OLS** | Tabular Editor / XMLA |
 | Crew PII (email, name) | External analysts | **DDM** | T-SQL `ALTER COLUMN` masking |
@@ -589,9 +582,9 @@ You've defined the rules — but how do you prove they work? Here's what you'll 
 
 | Security Layer | Validation Method |
 |---------------|-------------------|
-| **RLS** | Power BI → **Modeling** → **View as Role** → select `Europe_Analysts` and confirm only European data appears |
-| **CLS** | Sign in as `zosa.scientist` in an InPrivate browser → open the SQL analytics endpoint → run `SELECT * FROM missions` → confirm `budget_usd` column is missing |
-| **DDM** | Sign in as `zosa.scientist` → query `SELECT * FROM crew` → confirm emails show as `s***@zosa.org` |
+| **RLS** | Sign in as a restricted Viewer and query `missions_silver` through a supported engine; confirm only European rows appear |
+| **CLS** | Sign in as `zosa.scientist` → query `missions_silver` via the SQL endpoint → confirm `SELECT *` fails on the denied column |
+| **DDM** | Sign in as a separate Viewer with SELECT access to the masked columns → query `crew_silver` and confirm masked values |
 | **OLS** | Sign in as `zosa.scientist` → open the Power BI semantic model → confirm `classified_defense_missions` table is not visible |
 
 **⚠️ Note:** We've configured workspace roles and sensitivity labels now. The data-level security (RLS, CLS, OLS, DDM) will be **implemented** in Module 05 after you ingest data in Module 03. You can't secure tables that don't exist yet! For now, make sure you understand the concepts and have your plan ready.
