@@ -255,7 +255,7 @@ For ZOSA: After optimizations, if average consumption drops from 85% to 45% of F
 > - [Spark Job Concurrency & Optimization](https://learn.microsoft.com/en-us/fabric/data-engineering/spark-job-concurrency-and-queueing)
 > - [Notebook Optimization](https://learn.microsoft.com/en-us/fabric/data-engineering/author-execute-notebook)
 > - [Direct Lake Overview](https://learn.microsoft.com/en-us/power-bi/enterprise/directlake-overview)
-> - [Performance Best Practices (Data Warehouse)](https://learn.microsoft.com/en-us/fabric/data-warehouse/performance-guidelines)
+> - [Performance Best Practices (Data Warehouse)](https://learn.microsoft.com/en-us/fabric/data-warehouse/guidelines-warehouse-performance)
 > - [Query Insights](https://learn.microsoft.com/en-us/fabric/data-warehouse/query-insights)
 > - [Capacity Settings](https://learn.microsoft.com/en-us/fabric/admin/service-admin-portal-capacity-settings)
 
@@ -267,7 +267,7 @@ Don't wait for Marcus Chen to tell you there's a problem. Set up proactive alert
 
 ### Configure Capacity Alerts via Azure Monitor
 
-Capacity-level alerts (CU usage, throttling, rejection) are configured through **Azure Monitor**, not the Capacity Metrics app itself. The app is for visualization and analysis only.
+Capacity-level alerts can be configured through **Azure Monitor**. Fabric also offers generally available **capacity alert templates** in Real-Time hub: select **Fabric events** → **Capacity overview events** → **Set alert**, choose a template, and configure an Activator action. See [Set alerts on capacity overview events](https://learn.microsoft.com/en-us/fabric/real-time-hub/set-alerts-fabric-capacity-overview-events).
 
 1. In the **Azure portal**, navigate to your Fabric capacity resource
 2. Go to **Alerts** → **+ New alert rule**

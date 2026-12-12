@@ -7,6 +7,10 @@
 | 🎯 Goal | Create a **Data Agent** (GA) for natural language Q&A and an **Operations Agent** (GA) for automated threat response — both grounded to the ontology you built in Module 10. |
 | 📋 Prerequisites | Modules [08](08-real-time-intelligence.md), [09](09-data-science.md), and [10](10-ontology-knowledge-graph.md) completed. Gold lakehouse tables populated. ZOSA Knowledge Model ontology published. |
 
+> ⚠️ **Capacity:** The data agent and operations agent exercises require a paid Fabric capacity; trial capacities aren't supported. See [Fabric features by capacity type](https://learn.microsoft.com/en-us/fabric/enterprise/fabric-features) and [Operations agent prerequisites](https://learn.microsoft.com/en-us/fabric/real-time-intelligence/operations-agent#prerequisites).
+
+> ⚠️ **Example schema:** Several table names and columns in this module don't match the tables built earlier in the lab. Inspect your actual schema and adapt the agent instructions, examples, and monitoring source before use. The end-to-end example hasn't been validated.
+
 ---
 
 ## 🎬 The Story So Far
@@ -23,13 +27,13 @@
 
 ### 🤖 What Are Data Agents?
 
-Data Agents provide **natural language Q&A** over your entire data estate. They were announced as GA at **FabCon Atlanta (March 2026)** and represent the evolution of what was previously called "AI Skills."
+Data Agents provide **natural language Q&A** over supported data sources. Ontology as context is a separate preview capability: the agent uses it for meaning and executes queries on the underlying source.
 
 What makes Data Agents special:
 
-- **Grounded to your ontology** — the agent doesn't just guess at table relationships. It operates on the shared business meaning you defined in Module 10. When someone asks about "dangerous asteroids," the agent *knows* that means `hazard_score > 100` because your ontology says so.
+- **Ontology context (preview)** — an agent can use mapped business meaning and relationships to interpret questions. Review generated queries: an ontology doesn't guarantee a particular interpretation.
 - **Not just ad-hoc SQL** — Data Agents understand business concepts, hierarchies, and relationships. They translate intent into precise queries across lakehouses, warehouses, and semantic models.
-- **Security-aware** — every query respects Row-Level Security (RLS), Column-Level Security (CLS), and Object-Level Security (OLS). Users only see what they're authorized to see.
+- **Security-aware** — queries use the requesting user's source permissions. Validate RLS, CLS, and OLS for the specific source and access mode.
 
 > 💡 **Key distinction:** Data Agents are the GA product name. You may see older references to "AI Skills" in documentation — they refer to the same capability, but **always use "Data Agent"** going forward.
 
@@ -69,7 +73,7 @@ Data Agents have moved fast since the March 2026 GA. The most relevant recent ad
 
 > 📝 **Note:** Fabric data agents use a **Microsoft-managed Azure OpenAI** instance — you do not need to create or supply your own Azure OpenAI key or access token. Authentication is handled automatically under your Microsoft Entra ID identity.
 
-> 📝 **Note:** Connecting the ontology is the critical step. Without it, the agent would rely on column names and basic metadata to interpret queries. With it, the agent has full context: business definitions, relationships, hierarchies, and validated business rules.
+> 📝 **Note:** The ontology can provide business definitions and mapped relationships as context. Check the agent's interpretation and generated queries against the underlying data.
 
 ---
 
@@ -92,11 +96,11 @@ Select which entities and tables the agent can query. You're giving it a "lens" 
 
 4. Review the **ontology mappings** — the agent should show which ontology entities map to which tables. Confirm the mappings look correct.
 
-> 🔑 **Why this matters:** The ontology provides the semantic layer. When a user asks about "dangerous asteroids," the agent resolves this through the ontology:
+> 🔑 **Why this matters:** The ontology can provide semantic context. When a user asks about "dangerous asteroids," verify that the agent uses the intended definitions:
 > - "dangerous" → `risk_category IN ('Critical', 'High')` (from the ontology's business rule)
 > - "asteroids" → `gold_asteroid_risk` table (from the entity mapping)
 >
-> Without the ontology, the agent would have to guess what "dangerous" means.
+> Ontology context doesn't guarantee an answer; inspect the generated query and results. See [Use Ontology as context](https://learn.microsoft.com/en-us/fabric/data-science/data-agent-ontology-sources).
 
 ---
 
@@ -222,13 +226,15 @@ You can improve accuracy by adding custom instructions and example Q&A pairs.
    | "Any solar storms?" | Query `gold_solar_activity` for flares with `intensity_class IN ('X', 'M')` in the past 7 days |
    | "Station status" | Query `gold_mission_summary` grouped by `ground_station` showing active mission count |
 
+For supported SQL data sources on the standard runtime, **data source topics** and **schema object descriptions** are generally available. Use topics for subject-specific guidance and descriptions to explain table and column meaning; test the resulting queries before publishing. See [topics](https://learn.microsoft.com/en-us/fabric/data-science/data-agent-topics) and [schema object descriptions](https://learn.microsoft.com/en-us/fabric/data-science/data-agent-schema-object-descriptions).
+
 > 📚 **Learn more:** [Creator agent for data agent](https://learn.microsoft.com/en-us/fabric/data-science/data-agent-creator-agent-overview) — use it to generate and refine these instructions and few-shot examples automatically.
 
 ---
 
 ### 🔗 Step 5 — Share the Agent
 
-Data Agents are shared through **workspace permissions**. Users with access to the workspace can use the agent.
+Share the published data agent with users and verify their permissions on each underlying source. Sharing the agent doesn't grant access to those sources.
 
 1. Ensure the appropriate teams have workspace roles:
 
@@ -238,7 +244,7 @@ Data Agents are shared through **workspace permissions**. Users with access to t
    | ZOSA-Defense team | Viewer or Contributor (can query the agent) |
    | ZOSA-Admin team | Admin or Member (can configure the agent) |
 
-2. The Data Agent **inherits all security layers** — RLS, CLS, and OLS rules apply automatically. You don't need to configure security separately for the agent.
+2. Verify each user's source permissions and applicable data security rules with a restricted test account; the generated query runs under the requesting user's permissions.
 
 3. **Take it beyond the portal (GA):** publish the agent into **Microsoft 365 Copilot** so Major Nakamura's team can ask questions directly in **Teams and Excel** — the same governed, permission-aware answers, delivered where they already work. For automated or CI/CD-driven consumption, authenticate the agent with a **service principal** (Preview) instead of a user identity.
 
@@ -268,7 +274,7 @@ Operations Agents are powered by the ontology and can chain multiple actions tog
 ### 🆕 What's New at GA (June 2026)
 
 - **Chat-based creator that asks before it guesses** — setup is a conversation. For vague or compound goals like *"keep threat alerts reasonable across all stations,"* the agent asks clarifying questions instead of silently picking an interpretation, and lets you **preview the generated rules before you commit**.
-- **Acts across Fabric** — beyond notifying, an authorized agent can **run Fabric pipelines**, **execute notebooks**, **invoke User Data Functions (UDFs)**, and **kick off Power Automate workflows**. Every action is **scoped, audited, and reversible** — the agent gets only the powers you grant.
+- **Acts across Fabric** — beyond notifying, an authorized agent can run supported Fabric items or Power Automate workflows. Review each action and its permissions before enabling it; don't assume actions are reversible.
 - **Teams-native collaboration** — it posts insights and charts into your team's channel, with **recommended actions an authorized teammate can approve and trigger inline**.
 - **Ask the agent in natural language** — *"What rules are you monitoring right now?"*, *"When did this rule last fire?"*, *"What values have increased?"* — sourced answers without opening a separate report.
 - **Tracing & auditability** — new activity screens show which rule fired, on what data, what the agent reasoned, the action taken, and **who authorized it**.
@@ -353,7 +359,7 @@ Before building, plan the workflow. When the ML model (Module 09) scores a new a
    - Paste the connection string in the flow's **Connection string** field
    - Use **dynamic content** to pass action parameters into the flow (e.g., send a Teams message, insert a row)
 
-   > 💡 **More action types (GA):** Beyond Power Automate flows, an authorized agent can also **run a Fabric pipeline** (e.g., refresh `gold_asteroid_risk`), **execute a notebook** (run remediation logic), or **invoke a User Data Function (UDF)** for a targeted, parameterized action. All actions are scoped, audited, and reversible.
+   > 💡 **More action types:** Check the [supported operations agent actions](https://learn.microsoft.com/en-us/fabric/real-time-intelligence/operations-agent-actions), permissions, and approval behavior before enabling an action. An action isn't necessarily reversible.
 
 7. Click **Save** to generate the agent's playbook. Review the playbook — it outlines the goals, instructions, data, and actions you defined.
 
@@ -373,6 +379,8 @@ To receive proactive messages from the Operations Agent:
 ### 🧪 Step 8 — Test End-to-End
 
 Simulate a critical asteroid detection to verify the full workflow.
+
+> ⚠️ **Schema check before running:** The sample row below doesn't match the `gold_asteroid_risk` schema built in Module 05, and the operations agent must monitor its configured Eventhouse or ontology source. Don't append this row to the Gold table as written. Adapt the test to a dedicated test source and its actual schema before running it.
 
 1. Open a **notebook** in your ZOSA-Dev workspace.
 
@@ -460,13 +468,13 @@ The Teams-based approval model provides human oversight:
 
 ### Security Inheritance
 
-Data Agents respect **all security layers** configured in your Fabric estate:
+Data Agents query underlying sources using the requesting user's permissions. Check the security controls supported by each source and access mode, including:
 - Row-Level Security (RLS)
 - Column-Level Security (CLS)
 - Object-Level Security (OLS)
 - Workspace roles and permissions
 
-> 🔑 **This is critical for ZOSA:** When Major Nakamura queries the Data Agent, he sees defense-relevant data. When a scientist queries the same agent, they see science-relevant data. Same agent, same ontology, different views — all enforced automatically.
+> 🔑 **This is critical for ZOSA:** Test the agent as each intended user to confirm that the configured source permissions and supported security rules produce the intended views.
 
 > 📚 **Official Documentation:**
 > - [Semantic Link](https://learn.microsoft.com/en-us/fabric/data-science/semantic-link-overview)
@@ -491,7 +499,7 @@ Verify you've completed all key objectives:
 
 ## 🎬 Story Closing
 
-> Major Nakamura watches the Operations Agent fire in real-time after the simulated detection. A threat brief appears in the ZOSA-Defense Teams channel within seconds. The mission proposals table updates automatically.
+> Major Nakamura reviews the Operations Agent's recommendation after the simulated detection. The team checks the activity log and approves an action before it runs.
 >
 > *"This,"* he says, tapping the screen, *"is why we migrated to Fabric."*
 >

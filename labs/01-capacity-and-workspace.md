@@ -25,7 +25,7 @@ A Fabric capacity is a **dedicated pool of compute resources** measured in **Cap
 | **F32** | 32 | Production workloads, large-scale data engineering |
 | **F64** | 64 | Enterprise production, Real-Time Intelligence, heavy concurrency |
 
-**⚠️ Note:** For this lab, an **F2 trial capacity** is sufficient for Modules 00 through 07. However, if you plan to work through **Module 08 (Real-Time Intelligence)**, you will need an **F64 or higher** — KQL databases and Eventstreams require more compute headroom.
+**⚠️ Note:** An F2 paid capacity or a trial can be used to explore Real-Time Intelligence; F64 is not a blanket prerequisite for Eventstreams. Size capacity for your workload, and check individual feature prerequisites. Module 11's data and operations agents require paid capacity.
 
 💡 **Tip:** Microsoft offers a free Fabric trial that provisions an F64 capacity for 60 days. If you haven't activated yours yet, go back to [Module 00](00-prerequisites.md) and follow the trial activation steps.
 
@@ -43,10 +43,10 @@ A single capacity can power many workspaces, and you assign each workspace to a 
 Every Fabric tenant gets exactly **one OneLake**. There is no option to create additional ones. OneLake is the unified data lake that underpins all Fabric workloads:
 
 - Workspaces are **logical containers** inside OneLake
-- Every item you create (Lakehouse, Warehouse, etc.) stores its data in OneLake
-- The data is physically stored in **Delta Parquet** format regardless of which engine wrote it
+- Data items such as Lakehouses and Warehouses store data in OneLake
+- Structured tables commonly use **Delta Parquet**; the Lakehouse Files area can contain other formats
 
-This is a fundamental architectural decision by Microsoft — it means any engine (Spark, SQL, KQL, Power BI) can access the same data without copies or movement.
+This architecture lets supported engines access shared data without creating a separate copy for each engine; format and access-mode requirements vary.
 
 > 📚 **Official Documentation:**
 > - [Fabric Capacity Licenses & SKUs](https://learn.microsoft.com/en-us/fabric/enterprise/licenses)
@@ -65,16 +65,12 @@ You will now create three workspaces following ZOSA's environment separation str
 2. In the left navigation pane, click **Workspaces**
 3. Click **+ New Workspace**
 
-![New Workspace button](../assets/screenshots/01/new-workspace-button.png)
-
 4. Enter the following details:
    - **Name:** `ZOSA-Dev`
    - **Description:** `Zenith Orbital — Development environment for data engineering and analytics`
 
 5. Expand the **Advanced** section
 6. Under **Workspace type**, select your Fabric capacity (Trial or the capacity you provisioned)
-
-![Workspace type](../assets/screenshots/01/workspace-license-mode.png)
 
 7. Click **Apply**
 
@@ -133,12 +129,10 @@ Fabric **Domains** provide a way to logically group workspaces by business area.
 1. Click the **Settings** gear icon (⚙️) in the top-right corner of the Fabric portal
 2. Select **Admin portal**
 
-**⚠️ Note:** You need Fabric Admin or Domain Contributor permissions to create domains. If you're using a trial capacity, you are the tenant admin by default.
+**⚠️ Note:** Domain creation requires the appropriate Fabric tenant permissions. A trial capacity does not automatically make you a tenant admin; ask your administrator if necessary.
 
 3. In the Admin portal, navigate to **Domains** in the left menu
 4. Click **+ New domain**
-
-![Create new domain](../assets/screenshots/01/create-domain.png)
 
 5. Enter the following:
    - **Name:** `Zenith Orbital`
@@ -154,8 +148,6 @@ Fabric **Domains** provide a way to logically group workspaces by business area.
    - `ZOSA-Test`
    - `ZOSA-Prod`
 4. Click **Assign**
-
-![Assign workspaces to domain](../assets/screenshots/01/assign-workspaces-domain.png)
 
 💡 **Tip:** In a larger organization, ZOSA might have separate domains for each division — **Defense**, **Science**, **Operations** — each with their own Dev/Test/Prod workspaces and governance policies. Domains make it possible to delegate administration without giving blanket tenant-wide permissions.
 
@@ -178,8 +170,8 @@ Navigate to the **OneLake** tab in your workspace settings. You'll see three key
 - Download and integrate the OneLake File Explorer app to browse your lakehouse files directly from Windows File Explorer — useful for quick data validation during development.
 
 **Shortcut Cache Settings**
-- **Enable cache for shortcuts** — when turned on, data accessed through shortcuts (e.g., from ADLS, AWS S3) is cached locally in OneLake for faster subsequent reads and lower egress costs.
-- You can configure the retention period (1–28 days). For this lab, **leave it Off** for now — we'll enable it in Module 03 when we create our first shortcut.
+- **Enable cache for shortcuts** — caches supported external shortcut data in OneLake for faster subsequent reads and lower egress costs. ADLS Gen2 shortcuts aren't listed among the supported cache sources.
+- You can configure the retention period (1–28 days). For this lab, **leave it Off**.
 
 **OneLake Diagnostic Settings**
 - **Add diagnostic events to a Lakehouse** — when enabled, OneLake logs usage and access events to a lakehouse you specify. Useful for monitoring and auditing.
@@ -189,10 +181,10 @@ Navigate to the **OneLake** tab in your workspace settings. You'll see three key
 
 ### 4.2 — Understanding the Storage Format
 
-Fabric uses **Delta (Parquet)** as its default and primary storage format across all workloads. This is important to understand because:
+Fabric uses **Delta (Parquet)** as a common format for structured data. This is important to understand because:
 
 - **Delta** adds ACID transactions, time travel, and schema enforcement on top of Parquet
-- All Fabric engines (Spark, SQL, KQL, Power BI) natively read Delta
+- Supported Fabric engines can read Delta data through their respective interfaces
 - It's the format that enables the "write once, read from anywhere" promise of OneLake
 
 > 💡 There is no workspace setting to change this — Delta is the standard. You'll see it in action starting in Module 03.

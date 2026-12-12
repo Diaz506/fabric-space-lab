@@ -31,6 +31,8 @@ By the end of this module, you will:
 
 > ⚠️ **Preview notice:** Fabric Apps is in public preview. Features may change before GA.
 
+> ⚠️ **CLI and security update:** The default scaffold now uses `rayfin/rayfin.yml`, `packages/frontend/`, `packages/data/`, and `packages/shared/`, with data disabled until enabled. The flat paths and role-policy examples below need adaptation; don't deploy their access rules without reviewing the current [data permissions](https://learn.microsoft.com/en-us/fabric/apps/data-permissions) and testing with separate users. Follow the [current CLI tutorial](https://learn.microsoft.com/en-us/fabric/apps/create-app-with-cli).
+
 > 📚 **Learn more:** [What is Fabric Apps?](https://learn.microsoft.com/en-us/fabric/apps/overview)
 
 ---
@@ -47,7 +49,7 @@ When you deploy a Fabric App, Fabric provisions and manages:
 |---|---|
 | **SQL Database in Fabric** | A managed database with your schema (generated from TypeScript models) |
 | **GraphQL API** | Auto-generated CRUD endpoints for your data models |
-| **Authentication** | Fabric SSO via Microsoft Entra ID — no auth code needed |
+| **Authentication** | Fabric SSO via Microsoft Entra ID, configured in the app |
 | **Static Hosting** | Your frontend (HTML/CSS/JS) served from a public URL on OneLake storage |
 
 ### What Is Rayfin?
@@ -507,7 +509,7 @@ To give ZOSA ground station crews access:
 3. Assign **Run and interact** permission.
 4. Users sign in with their Microsoft Entra ID credentials — Fabric SSO handles everything.
 
-> 💡 **Key insight:** Authentication is *built in*. You never write login/logout code. Every user who accesses the app URL is authenticated via Fabric SSO automatically.
+> 💡 **Key insight:** Fabric provides an authentication service, but the app must configure and implement its sign-in flow. See [Authentication for Fabric Apps](https://learn.microsoft.com/en-us/fabric/apps/authentication).
 
 ---
 
@@ -568,7 +570,7 @@ Verify your Fabric Apps setup:
 | **Rayfin CLI** | Scaffolds, develops locally, and deploys Fabric Apps |
 | **TypeScript → Everything** | Data models generate SQL schemas, GraphQL APIs, and auth rules |
 | **Managed infrastructure** | Fabric handles hosting, database, networking, and scaling |
-| **Fabric SSO** | Authentication is built in via Microsoft Entra ID — no auth code required |
+| **Fabric SSO** | Configure app authentication using Microsoft Entra ID |
 | **Schema-first development** | Change models in code → `rayfin up` → database migrates automatically |
 
 ---
@@ -580,8 +582,8 @@ Verify your Fabric Apps setup:
 | Fabric Apps overview | [Microsoft Learn](https://learn.microsoft.com/en-us/fabric/apps/overview) |
 | Rayfin CLI reference | [Microsoft Learn](https://learn.microsoft.com/en-us/fabric/apps/cli-reference) |
 | Data model decorators | [Microsoft Learn](https://learn.microsoft.com/en-us/fabric/apps/data-models) |
-| Fabric Apps permissions | [Microsoft Learn](https://learn.microsoft.com/en-us/fabric/apps/permissions) |
-| Local development guide | [Microsoft Learn](https://learn.microsoft.com/en-us/fabric/apps/local-development) |
+| Fabric Apps authentication | [Microsoft Learn](https://learn.microsoft.com/en-us/fabric/apps/authentication) |
+| Create an app with the CLI | [Microsoft Learn](https://learn.microsoft.com/en-us/fabric/apps/create-app-with-cli) |
 
 ---
 

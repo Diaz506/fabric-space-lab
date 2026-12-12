@@ -285,11 +285,11 @@ If you have an **Azure subscription**, you can experience one of Fabric's most p
 5. Choose **Azure Data Lake Storage Gen2**.
 6. Provide the **storage account URL** (e.g., `https://<account>.dfs.core.windows.net`) and authenticate with your Azure credentials.
 7. Browse to the container and select the folder or file.
-8. Click **Create**. The data now appears as a table in your Lakehouse — **zero copy**.
+8. Click **Create**. A shortcut to the CSV folder in **Files** provides zero-copy file access. It isn't automatically a SQL-queryable table; a shortcut under **Tables** must point to a supported table format such as Delta.
 
-**Why this matters:** Shortcuts reference external data without duplicating it. The data stays in its original location but becomes queryable through OneLake, just like any native table. This is perfect for **cross-domain data sharing**, **multi-cloud scenarios**, and keeping storage costs down.
+**Why this matters:** Shortcuts reference external data without duplicating it. Supported engines can access the data through OneLake; query options depend on the target format and shortcut location. This is useful for **cross-domain data sharing**, **multi-cloud scenarios**, and keeping storage costs down.
 
-**⚠️ Note:** Shortcuts are **read-only** references. You can query the data but you cannot modify the source through a shortcut. Any writes need to happen at the original storage location.
+**⚠️ Note:** Shortcuts aren't universally read-only. Depending on the source, connection, and permissions, operations through a shortcut can modify or delete target data. Deleting the shortcut itself does not delete its target.
 
 > 📚 **Learn more:** [OneLake Shortcuts](https://learn.microsoft.com/en-us/fabric/onelake/onelake-shortcuts)
 

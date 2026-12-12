@@ -78,6 +78,8 @@ Each Bronze table gets its own cell in the notebook. The pattern is consistent:
 
 ### 3.1 — Asteroids
 
+> ⚠️ **Contract gate:** This notebook currently reads `asteroids_bronze` directly, so Module 04's validation is not enforced here. If you require a gate, first address the validator limitations documented in Module 04, then use its validated output as the Silver input and make it a required upstream pipeline step.
+
 > ⚠️ **Note:** This code assumes `asteroids_bronze` was created by the **API notebook** (Lab 03, Section 2), which writes columns named `is_hazardous`, `relative_velocity_kph`, `estimated_diameter_min_m`, and `estimated_diameter_max_m`. If you used the **CSV sample file** instead (via pipeline), the column names differ (`is_potentially_hazardous`, `relative_velocity_kmps`, `estimated_diameter_min_km`, `estimated_diameter_max_km`). In that case, rename columns before applying the transforms below:
 > ```python
 > df = df.withColumnRenamed("is_potentially_hazardous", "is_hazardous") \

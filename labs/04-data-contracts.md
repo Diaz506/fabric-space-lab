@@ -24,6 +24,8 @@ In this module you'll add a **data contract gate** at the Bronze → Silver boun
 
 A **data contract** is an explicit, machine-enforceable agreement between a data **producer** (NASA's feed, an upstream team, an ingestion pipeline) and its **consumers** (your Silver/Gold tables, semantic models, reports, ML models). It answers four questions *before* data flows downstream:
 
+> ⚠️ **Lab limitation:** The sample validator below checks column names and types and some row rules, but treats duplicate keys and minimum volume as warnings. It doesn't enforce the declared freshness SLA or schema nullability, and null rule results aren't included in either output. Module 05 reads the raw table rather than the validated output. Do not use this sample as a production gate without addressing these gaps.
+
 | Pillar | Question it answers | Example for `asteroids_bronze` |
 |--------|--------------------|--------------------------------|
 | **Schema** | What columns and types must exist? | `is_hazardous` **must** be a `boolean`, not a string |
@@ -36,9 +38,8 @@ A **data contract** is an explicit, machine-enforceable agreement between a data
 > 💡 **Contracts vs. governance:** In [Module 02](02-governance-and-security.md) you controlled *who can see* data (RLS/CLS/OLS). A data contract controls *whether data is allowed to move at all*. They're complementary: governance is about access, contracts are about trust.
 
 > 📚 **Official Documentation:**
-> - [Data quality in Microsoft Fabric](https://learn.microsoft.com/en-us/fabric/governance/data-quality-overview)
 > - [Delta Lake schema enforcement & evolution](https://learn.microsoft.com/en-us/azure/databricks/delta/update-schema)
-> - [Purview data quality rules](https://learn.microsoft.com/en-us/purview/data-quality-overview)
+> - [Purview data quality rules](https://learn.microsoft.com/en-us/purview/unified-catalog-data-quality-rules)
 
 ---
 
@@ -250,7 +251,7 @@ In [Module 08 — Real-Time Intelligence](08-real-time-intelligence.md) you'll l
 
 > 📚 **Official Documentation:**
 > - [Fabric Activator (Reflex) alerts](https://learn.microsoft.com/en-us/fabric/real-time-intelligence/data-activator/activator-introduction)
-> - [Assign data stewards in Purview](https://learn.microsoft.com/en-us/purview/how-to-workflow-manual-approval)
+> - [Data governance roles in Purview](https://learn.microsoft.com/en-us/purview/data-governance-roles-permissions)
 
 ---
 

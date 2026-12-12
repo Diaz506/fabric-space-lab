@@ -19,7 +19,7 @@ The **Real-Time Hub** is Fabric's centralized management surface for all streami
 > 💡 **Tip:** As you build artifacts in this module, return to the Real-Time Hub to see them appear automatically. It is the single pane of glass for everything real-time.
 
 > 📚 **Official Documentation:**
-> - [Real-Time Hub Overview](https://learn.microsoft.com/en-us/fabric/real-time-intelligence/real-time-hub-overview)
+> - [Real-Time Hub Overview](https://learn.microsoft.com/en-us/fabric/real-time-hub/real-time-hub-overview)
 > - [Real-Time Intelligence Overview](https://learn.microsoft.com/en-us/fabric/real-time-intelligence/overview)
 
 ---
@@ -110,8 +110,8 @@ finally:
 > ⚠️ **Important:** Replace `<your-custom-endpoint-connection-string>` with the actual connection string copied from step 5. The connection string is only available **after publishing** the Eventstream. Keep the script running in a terminal for the remainder of this module.
 
 > 📚 **Official Documentation:**
-> - [Create and manage an Eventstream](https://learn.microsoft.com/en-us/fabric/real-time-intelligence/create-manage-an-eventstream)
-> - [Add Custom endpoint source](https://learn.microsoft.com/en-us/fabric/real-time-intelligence/event-streams/add-source-custom-endpoint)
+> - [Create and manage an Eventstream](https://learn.microsoft.com/en-us/fabric/real-time-intelligence/event-streams/create-manage-an-eventstream)
+> - [Add Custom endpoint source](https://learn.microsoft.com/en-us/fabric/real-time-intelligence/event-streams/add-source-custom-app)
 
 ---
 
@@ -324,23 +324,21 @@ Real-time and batch analytics work best together. Here is the architecture ZOSA 
           │   Eventhouse     │       │   Lakehouse       │
           │   (HOT PATH)     │       │   (COLD PATH)     │
           │                  │       │                    │
-          │ • Last 30 days   │       │ • Full history     │
+          │ • 30-day policy  │       │ • Separate archive │
           │ • Sub-second KQL │       │ • Spark / SQL      │
           │ • Dashboards     │       │ • ML training      │
           │ • Activator      │       │ • Power BI (batch) │
           └─────────────────┘       └──────────────────┘
-                    │                          ▲
-                    └── Retention policy ──────┘
-                        (auto-export after 30d)
+              Configure a separate archival path
 ```
 
 ### Key Concepts
 
 - **Hot path (Eventhouse):** Holds the last 30 days of data. Optimized for sub-second KQL queries, live dashboards, and Activator alerts. This is where Mission Control looks when an asteroid is approaching *right now*.
 
-- **Cold path (Lakehouse via OneLake):** Stores the full historical archive. Queried via the Lakehouse SQL analytics endpoint or Spark notebooks for batch analytics, Power BI semantic models, and ML training. This is where Dr. Osei's data science team runs predictive models.
+- **Cold path (Lakehouse via a separately configured ingestion or export):** Can store a longer history for batch analytics and ML training. Configure and validate this path separately.
 
-- **Automatic transition:** Configure an Eventhouse **retention policy** to export data older than 30 days to OneLake automatically. Cold data remains queryable — it just moves to a more cost-effective storage tier.
+- **Retention is not archival:** A retention policy removes expired data; it doesn't export it. OneLake availability follows the KQL database retention policy, so data removed from the database is also removed from its OneLake representation.
 
 ### Configure Retention (Optional)
 
@@ -349,7 +347,7 @@ Real-time and batch analytics work best together. Here is the architecture ZOSA 
 .alter table asteroid_detections policy retention ```{"SoftDeletePeriod": "30.00:00:00", "Recoverability": "Enabled"}```
 ```
 
-> 💡 **Tip:** In a production scenario, you would also enable **OneLake availability** on the Eventhouse database (Database details → OneLake availability → **Turn on**). This mirrors Eventhouse data to OneLake as Delta/Parquet, making it queryable from the Lakehouse SQL endpoint and Spark notebooks — bridging the hot/cold paths seamlessly.
+> 💡 **Tip:** Enable **OneLake availability** on the Eventhouse database to query its Delta representation from other Fabric engines. This is not a long-term archive: database retention also applies to the OneLake data.
 
 > 📚 **Learn more:** [Retention policies](https://learn.microsoft.com/en-us/kusto/management/retention-policy) | [OneLake availability](https://learn.microsoft.com/en-us/fabric/real-time-intelligence/one-logical-copy)
 
